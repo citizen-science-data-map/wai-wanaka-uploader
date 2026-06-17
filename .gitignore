@@ -1,0 +1,25 @@
+# This file tells Git which files to ignore (i.e. never commit to the repository).
+
+# --- SECURITY: Never commit the config file ---
+# config.json stores your GitHub Personal Access Token.
+# If this were committed, anyone with access to the repo could read your token.
+config.json
+
+# --- Uploaded Excel files ---
+# These are temporary working files, not part of the source code.
+uploads/
+
+# --- Python cache files ---
+# Python creates these automatically when running code. They are not source files.
+__pycache__/
+*.pyc
+*.pyo
+
+# --- macOS system files ---
+.DS_Store
+
+# --- Virtual environment folder ---
+# If you create a virtual environment, its folder should not be committed.
+venv/
+.venv/
+env/

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Data — WAI Wānaka{% endblock %}
+
+{% block content %}
+<div class="main-card">
+
+    <h2 class="page-heading"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload Environmental Data</h2>
+    <p class="page-subheading">Convert an Excel dataset to GeoJSON and publish it to the live map.</p>
+
+    <!-- Settings warning — shown if GitHub has not been configured yet -->
+    {% if not settings_ok %}
+    <div class="alert alert-warning d-flex align-items-start mb-4" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-3 mt-1" style="font-size:1.2rem;"></i>
+        <div>
+            <strong>GitHub settings are not configured.</strong>
+            The uploader cannot publish to GitHub without a Personal Access Token.
+            <a href="/settings" class="alert-link">Go to Settings &rarr;</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===== Upload form ===== -->
+    <!--
+        enctype="multipart/form-data" is required whenever a form includes a file input.
+        Without it, Flask only receives the text fields and ignores the file.
+    -->
+    <form method="POST" action="/upload" enctype="multipart/form-data">
+
+        <!-- Step 1: Choose the Excel file -->
+        <div class="mb-4">
+            <label for="excel_file" class="form-label fw-500">
+                <span class="step-badge">1</span> Select the WAI Wānaka Excel file
+            </label>
+            <input
+                type="file"
+                class="form-control"
+                id="excel_file"
+                name="excel_file"
+                accept=".xlsx"
+                required
+            >
+            <div class="form-text">
+                The file must be a <strong>.xlsx</strong> Excel workbook with sheets named
+                Secchi, Stream, Litter, and/or Microplastics.
+            </div>
+        </div>
+
+        <!-- Step 2: Choose which dataset(s) to process -->
+        <div class="mb-4">
+            <label for="dataset" class="form-label fw-500">
+                <span class="step-badge">2</span> Choose dataset to process
+            </label>
+            <select class="form-select" id="dataset" name="dataset">
+                <option value="all" selected>All datasets</option>
+                {% for ds in datasets %}
+                <option value="{{ ds }}">{{ ds | title }}</option>
+                {% endfor %}
+            </select>
+            <div class="form-text">
+                "All datasets" will process every sheet and publish all GeoJSON files.
+                Choose a single dataset if you have only updated one sheet.
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-flex gap-3 align-items-center mt-3">
+            <button type="submit" class="btn btn-wai" {% if not settings_ok %}disabled{% endif %}>
+                <i class="fa-solid fa-bolt me-1"></i> Convert &amp; Publish
+            </button>
+            {% if not settings_ok %}
+            <span class="text-muted" style="font-size:0.9rem;">
+                Configure settings first to enable publishing.
+            </span>
+            {% endif %}
+        </div>
+
+    </form>
+
+</div>
+
+<!-- How it works — educational panel for new users -->
+<div class="main-card" style="background: #f0f6fc; border: 1px solid #cde0f0;">
+    <h6 class="fw-600" style="color: var(--wai-navy);">
+        <i class="fa-solid fa-circle-info me-2" style="color:var(--wai-lightblue);"></i>How it works
+    </h6>
+    <ol class="mb-0" style="font-size:0.92rem; line-height:1.9;">
+        <li>You select the WAI Wānaka Excel file from your computer.</li>
+        <li>The app reads the data and converts each sheet to a GeoJSON file — a standard format for map data.</li>
+        <li>The GeoJSON is published directly to GitHub, where the map reads it from.</li>
+        <li>The live map updates immediately. Click <strong>View Map</strong> in the top navigation to verify.</li>
+    </ol>
+</div>
+
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        background-color: var(--wai-blue);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-right: 6px;
+    }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+</style>
+{% endblock %}

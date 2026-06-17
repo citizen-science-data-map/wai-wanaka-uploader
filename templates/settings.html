@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — WAI Wānaka{% endblock %}
+
+{% block content %}
+<div class="main-card">
+
+    <h2 class="page-heading"><i class="fa-solid fa-gear me-2"></i>GitHub Settings</h2>
+    <p class="page-subheading">Configure the connection to the WAI Wānaka GitHub repository.</p>
+
+    <!-- Status banner -->
+    {% if settings_ok %}
+    <div class="alert alert-success mb-4">
+        <i class="fa-solid fa-circle-check me-2"></i>
+        Settings are configured. The uploader is ready to publish data.
+    </div>
+    {% else %}
+    <div class="alert alert-warning mb-4">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        Settings are incomplete. Please fill in all fields below.
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/settings">
+
+        <!-- GitHub Personal Access Token -->
+        <div class="mb-4">
+            <label for="github_token" class="form-label fw-500">
+                GitHub Personal Access Token (PAT)
+            </label>
+            <!--
+                We show the masked token (e.g. ••••••••••••abcd) in the placeholder.
+                If you leave the field blank when saving, the existing token is kept.
+                Only paste a new value here if you need to update or replace it.
+            -->
+            <input
+                type="password"
+                class="form-control font-mono"
+                id="github_token"
+                name="github_token"
+                placeholder="{% if masked_token %}{{ masked_token }} (leave blank to keep current){% else %}Paste your token here{% endif %}"
+                autocomplete="off"
+            >
+            <div class="form-text">
+                Your token is stored only in <code>config.json</code> on this computer and is never
+                shared or committed to GitHub.
+                <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener">
+                    How to create a token &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- GitHub owner / organisation -->
+        <div class="mb-4">
+            <label for="github_owner" class="form-label fw-500">GitHub Owner / Organisation</label>
+            <input
+                type="text"
+                class="form-control font-mono"
+                id="github_owner"
+                name="github_owner"
+                value="{{ config.get('github_owner', '') }}"
+                placeholder="e.g. citizen-science-data-map"
+                required
+            >
+            <div class="form-text">
+                The username or organisation that owns the repository on GitHub.
+            </div>
+        </div>
+
+        <!-- Repository name -->
+        <div class="mb-4">
+            <label for="github_repo" class="form-label fw-500">Repository Name</label>
+            <input
+                type="text"
+                class="form-control font-mono"
+                id="github_repo"
+                name="github_repo"
+                value="{{ config.get('github_repo', '') }}"
+                placeholder="e.g. MappingProjectData"
+                required
+            >
+        </div>
+
+        <!-- Branch -->
+        <div class="mb-4">
+            <label for="github_branch" class="form-label fw-500">Branch</label>
+            <input
+                type="text"
+                class="form-control font-mono"
+                id="github_branch"
+                name="github_branch"
+                value="{{ config.get('github_branch', 'main') }}"
+                placeholder="main"
+            >
+            <div class="form-text">
+                This is almost always <code>main</code> unless you have been told otherwise.
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-wai">
+            <i class="fa-solid fa-floppy-disk me-1"></i> Save Settings
+        </button>
+
+    </form>
+</div>
+
+<!-- Explainer card -->
+<div class="main-card" style="background: #f0f6fc; border: 1px solid #cde0f0;">
+    <h6 class="fw-600" style="color: var(--wai-navy);">
+        <i class="fa-solid fa-circle-info me-2" style="color:var(--wai-lightblue);"></i>About Personal Access Tokens
+    </h6>
+    <p style="font-size:0.92rem; line-height:1.8; margin-bottom:0;">
+        A Personal Access Token is like a password that allows this app to write files to
+        GitHub on your behalf. You create it inside GitHub (Settings &rarr; Developer settings
+        &rarr; Personal access tokens), and it must have <strong>Contents: Read and write</strong>
+        permission for the WAI Wānaka repository.
+        Never share a token publicly, and revoke it immediately from GitHub if you believe
+        it has been compromised.
+    </p>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .font-mono { font-family: monospace; }
+</style>
+{% endblock %}

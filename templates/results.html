@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Results — WAI Wānaka{% endblock %}
+
+{% block content %}
+<div class="main-card">
+
+    <h2 class="page-heading">
+        {% if any_success %}
+        <i class="fa-solid fa-circle-check me-2" style="color:#198754;"></i>Upload Complete
+        {% else %}
+        <i class="fa-solid fa-circle-xmark me-2" style="color:#dc3545;"></i>Upload Failed
+        {% endif %}
+    </h2>
+    <p class="page-subheading">Results for each dataset processed.</p>
+
+    <!-- Results table -->
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead style="background-color: var(--wai-navy); color: #fff;">
+                <tr>
+                    <th style="font-weight:500; border:none;">Dataset</th>
+                    <th style="font-weight:500; border:none;">Repository path</th>
+                    <th style="font-weight:500; border:none;">Status</th>
+                    <th style="font-weight:500; border:none;">Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in results %}
+                <tr>
+                    <td class="fw-500">{{ r.label }}</td>
+                    <td><code style="font-size:0.82rem;">{{ r.repo_path }}</code></td>
+                    <td>
+                        {% if r.success %}
+                        <span class="badge bg-success">
+                            <i class="fa-solid fa-check me-1"></i>Published
+                        </span>
+                        {% else %}
+                        <span class="badge bg-danger">
+                            <i class="fa-solid fa-xmark me-1"></i>Failed
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:0.88rem;">
+                        {{ r.message }}
+                        {% if r.commit_url %}
+                        &nbsp;<a href="{{ r.commit_url }}" target="_blank" rel="noopener" class="text-decoration-none">
+                            <i class="fa-brands fa-github"></i> View commit
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-3 flex-wrap">
+        {% if any_success %}
+        <a href="{{ map_url }}" target="_blank" rel="noopener" class="btn btn-wai">
+            <i class="fa-solid fa-map-location-dot me-1"></i> View Live Map
+        </a>
+        {% endif %}
+        <a href="/" class="btn btn-outline-wai">
+            <i class="fa-solid fa-arrow-left me-1"></i> Upload Another File
+        </a>
+    </div>
+
+</div>
+
+<!-- Failure guidance -->
+{% if not any_success %}
+<div class="main-card" style="background:#fff5f5; border:1px solid #f5c6cb;">
+    <h6 class="fw-600" style="color:#842029;">
+        <i class="fa-solid fa-circle-exclamation me-2"></i>Troubleshooting
+    </h6>
+    <ul style="font-size:0.92rem; line-height:1.9; margin-bottom:0;">
+        <li>Check that your GitHub token is correct in <a href="/settings">Settings</a>.</li>
+        <li>Ensure the token has <strong>Contents: Read and write</strong> access.</li>
+        <li>Verify the repository owner and name are spelled correctly.</li>
+        <li>Check your internet connection and try again.</li>
+    </ul>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+</style>
+{% endblock %}
