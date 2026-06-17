@@ -23,3 +23,8 @@ __pycache__/
 venv/
 .venv/
 env/
+
+# --- PyCharm project settings ---
+# PyCharm creates this folder to store its own editor preferences.
+# These are personal to your machine and should not be shared via Git.
+.idea/
